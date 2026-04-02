@@ -6,6 +6,9 @@ detectors:
     type: edgetpu
     device: pci
 
+ffmpeg:
+  hwaccel_args: preset-vaapi
+
 cameras:
   reolink:
     enabled: true

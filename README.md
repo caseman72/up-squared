@@ -122,6 +122,20 @@ Frigate UI: `http://<ip>:5000`
 
 Expected inference speed with Coral M.2: ~13ms.
 
+### 7a. VA-API Hardware Acceleration (Intel GPU)
+
+The Intel HD Graphics 505 (Apollo Lake) supports VA-API H264 decode, offloading ffmpeg from CPU (~30%) to GPU (~16%). Requires the `i965` driver (not the newer `iHD` — Apollo Lake is too old).
+
+```bash
+sudo apt install -y vainfo i965-va-driver
+sudo chmod 666 /dev/dri/renderD128
+LIBVA_DRIVER_NAME=i965 vainfo --display drm --device /dev/dri/renderD128
+```
+
+Should show `VAProfileH264High: VAEntrypointVLD` in the output.
+
+The docker-compose mounts `/dev/dri` and sets `LIBVA_DRIVER_NAME=i965`. The Frigate config uses `ffmpeg: hwaccel_args: preset-vaapi` at the global level.
+
 ### 8. Audio System
 
 Copy ALSA config:
@@ -206,3 +220,4 @@ echo '127.0.0.1 up-squared.infrastructure' | sudo tee -a /etc/hosts
 - **Twingate native client**: Hijacks all host networking on Linux. Use the Docker connector instead.
 - **Twingate loopback**: `127.0.0.1` as a resource address doesn't work. Use the actual LAN IP.
 - **Camera factory reset**: Hold reset while powering on, 10 seconds. Disconnect ALL power sources (PoE + 12V).
+- **VA-API driver**: Apollo Lake uses `i965`, not `iHD`. Set `LIBVA_DRIVER_NAME=i965` in docker-compose environment.

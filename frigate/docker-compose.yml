@@ -17,6 +17,7 @@ services:
       - ./config:/config
       - ./storage:/media/frigate
       - /dev/apex_0:/dev/apex_0
+      - /dev/dri:/dev/dri
     ports:
       - "5000:5000"
       - "8554:8554"
@@ -24,3 +25,4 @@ services:
       - "8555:8555/udp"
     environment:
       FRIGATE_RTSP_PASSWORD: "changeme"
+      LIBVA_DRIVER_NAME: "i965"
