@@ -1,4 +1,18 @@
+# Secrets
 frigate/.env.twingate
-frigate/storage/
 etc/nginx/ssl/
+
+# Frigate data
+frigate/storage/
+
+# Transcripts
 *.srt
+
+# Always exclude at any directory level
+**/.rcs/
+**/.claude/
+
+# General
+.DS_Store
+*.swp
+*.swo
