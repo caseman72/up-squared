@@ -1,0 +1,4 @@
+frigate/.env.twingate
+frigate/storage/
+etc/nginx/ssl/
+*.srt

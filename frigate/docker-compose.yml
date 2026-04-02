@@ -1,0 +1,26 @@
+services:
+  twingate:
+    image: twingate/connector:1
+    container_name: twingate-up-squared
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env.twingate
+
+  frigate:
+    container_name: frigate
+    privileged: true
+    restart: unless-stopped
+    image: ghcr.io/blakeblackshear/frigate:stable
+    shm_size: "256mb"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      - ./storage:/media/frigate
+      - /dev/apex_0:/dev/apex_0
+    ports:
+      - "5000:5000"
+      - "8554:8554"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+    environment:
+      FRIGATE_RTSP_PASSWORD: "changeme"
