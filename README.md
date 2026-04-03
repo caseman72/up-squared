@@ -221,7 +221,22 @@ sudo systemctl enable --now rosie-alert
 
 Listens for `frigate/reolink/person` and `frigate/reolink/dog` MQTT topics. Plays espeak alert with 30-second cooldown between triggers.
 
-### 14. dnsmasq boot fix
+### 14. IP Publishing to HiveMQ
+
+Publishes LAN, camera, and Tailscale IPs to HiveMQ every 5 minutes with retained messages. Useful for finding the box when Starlink changes the IP.
+
+```bash
+cp frigate/publish-ip.sh ~/frigate/
+chmod +x ~/frigate/publish-ip.sh
+# Edit publish-ip.sh — fill in MQTT broker, user, password
+sudo cp etc/systemd/publish-ip.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now publish-ip
+```
+
+Topics (retained): `up-squared/ip/lan`, `up-squared/ip/camera`, `up-squared/ip/tailscale`, `up-squared/ip/updated`
+
+### 15. dnsmasq boot fix
 
 dnsmasq can start before the network interface is up. Fix with a drop-in:
 
@@ -239,6 +254,7 @@ sudo systemctl daemon-reload
   .env.twingate            # Twingate connector tokens (not in git)
   config/config.yml        # Frigate config (MQTT creds need filling in)
   rosie-alert.sh           # Dog/person detection audio alert script
+  publish-ip.sh            # Publishes IPs to HiveMQ every 5 min
   storage/                 # Frigate recordings (not in git)
 
 /etc/netplan/60-camera.yaml                          # enp3s0 static IP for camera link
@@ -247,6 +263,7 @@ sudo systemctl daemon-reload
 /etc/nginx/sites-available/frigate                    # Reverse proxy + SSL
 /etc/asound.conf                                     # ALSA default to USB audio card
 /etc/systemd/system/rosie-alert.service              # Audio alert systemd service
+/etc/systemd/system/publish-ip.service               # IP publishing service
 /etc/systemd/system/dnsmasq.service.d/wait-for-network.conf
 ```
 

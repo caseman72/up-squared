@@ -1,0 +1,15 @@
+[Unit]
+Description=Publish UP Squared IPs to HiveMQ
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/home/caseman/frigate/publish-ip.sh
+Restart=always
+RestartSec=10
+User=caseman
+Environment=HOME=/home/caseman
+
+[Install]
+WantedBy=multi-user.target
