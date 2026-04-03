@@ -1,0 +1,15 @@
+[Unit]
+Description=Rosie Dog Alert - Frigate MQTT listener
+After=docker.service mosquitto.service
+Requires=mosquitto.service
+
+[Service]
+Type=simple
+ExecStart=/home/caseman/frigate/rosie-alert.sh
+Restart=always
+RestartSec=5
+User=caseman
+Environment=HOME=/home/caseman
+
+[Install]
+WantedBy=multi-user.target

@@ -1,5 +1,10 @@
 mqtt:
-  enabled: false
+  enabled: true
+  host: <MQTT_BROKER_HOST>
+  port: 8883
+  tls_ca_certs: /etc/ssl/certs/ca-certificates.crt
+  user: <MQTT_USER>
+  password: <MQTT_PASSWORD>
 
 detectors:
   coral:

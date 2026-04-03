@@ -195,19 +195,59 @@ sudo nginx -t && sudo systemctl restart nginx
 echo '127.0.0.1 up-squared.infrastructure' | sudo tee -a /etc/hosts
 ```
 
+### 12. Tailscale (machine-to-machine mesh VPN)
+
+Used for HA ↔ Frigate communication. Twingate is for user access (phone/browser), Tailscale is for server-to-server.
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --auth-key=<your-auth-key>
+```
+
+Generate auth keys with tags (disables key expiry) at `https://login.tailscale.com/admin/settings/keys`.
+
+HA's Frigate integration URL: `http://<tailscale-ip>:5000`
+
+### 13. Rosie Alert (dog detection → audio)
+
+```bash
+cp frigate/rosie-alert.sh ~/frigate/
+chmod +x ~/frigate/rosie-alert.sh
+# Edit rosie-alert.sh — fill in MQTT broker, user, password
+sudo cp etc/systemd/rosie-alert.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now rosie-alert
+```
+
+Listens for `frigate/reolink/person` and `frigate/reolink/dog` MQTT topics. Plays espeak alert with 30-second cooldown between triggers.
+
+### 14. dnsmasq boot fix
+
+dnsmasq can start before the network interface is up. Fix with a drop-in:
+
+```bash
+sudo mkdir -p /etc/systemd/system/dnsmasq.service.d
+sudo cp etc/systemd/dnsmasq.service.d/wait-for-network.conf /etc/systemd/system/dnsmasq.service.d/
+sudo systemctl daemon-reload
+```
+
 ## File Layout
 
 ```
 ~/frigate/
   docker-compose.yml      # Frigate + Twingate connector
   .env.twingate            # Twingate connector tokens (not in git)
-  config/config.yml        # Frigate config
+  config/config.yml        # Frigate config (MQTT creds need filling in)
+  rosie-alert.sh           # Dog/person detection audio alert script
   storage/                 # Frigate recordings (not in git)
 
-/etc/netplan/60-camera.yaml       # enp3s0 static IP for camera link
-/etc/dnsmasq.d/camera.conf        # DHCP static lease for camera
-/etc/nginx/sites-available/frigate # Reverse proxy + SSL
-/etc/asound.conf                   # ALSA default to USB audio card
+/etc/netplan/60-camera.yaml                          # enp3s0 static IP for camera link
+/etc/dnsmasq.d/camera.conf                           # DHCP static lease for camera
+/etc/dnsmasq.d/ (systemd drop-in)                    # Wait for network on boot
+/etc/nginx/sites-available/frigate                    # Reverse proxy + SSL
+/etc/asound.conf                                     # ALSA default to USB audio card
+/etc/systemd/system/rosie-alert.service              # Audio alert systemd service
+/etc/systemd/system/dnsmasq.service.d/wait-for-network.conf
 ```
 
 ## Gotchas
@@ -221,3 +261,5 @@ echo '127.0.0.1 up-squared.infrastructure' | sudo tee -a /etc/hosts
 - **Twingate loopback**: `127.0.0.1` as a resource address doesn't work. Use the actual LAN IP.
 - **Camera factory reset**: Hold reset while powering on, 10 seconds. Disconnect ALL power sources (PoE + 12V).
 - **VA-API driver**: Apollo Lake uses `i965`, not `iHD`. Set `LIBVA_DRIVER_NAME=i965` in docker-compose environment.
+- **dnsmasq boot order**: Starts before network interface is ready. Needs `After=network-online.target` drop-in.
+- **MQTT broker**: Frigate publishes to HiveMQ Cloud (TLS, port 8883). Rosie-alert script also subscribes there. Both need credentials filled in.

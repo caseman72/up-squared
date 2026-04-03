@@ -8,6 +8,12 @@ frigate/storage/
 # Transcripts
 *.srt
 
+# Screenshots
+*.png
+
+# Install scripts with auth keys
+tailscale-install-script.sh
+
 # Always exclude at any directory level
 **/.rcs/
 **/.claude/
