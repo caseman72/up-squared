@@ -1,11 +1,4 @@
 services:
-  twingate:
-    image: twingate/connector:1
-    container_name: twingate-up-squared
-    restart: unless-stopped
-    network_mode: host
-    env_file: .env.twingate
-
   frigate:
     container_name: frigate
     privileged: true
