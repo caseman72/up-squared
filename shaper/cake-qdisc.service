@@ -1,0 +1,12 @@
+[Unit]
+Description=Initial CAKE qdiscs on bridge members
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/shaper/cake-qdisc.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

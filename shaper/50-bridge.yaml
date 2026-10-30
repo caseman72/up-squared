@@ -1,0 +1,23 @@
+# /etc/netplan/50-bridge.yaml
+# Transparent L2 bridge: Starlink <-> R7000 WAN, with CAKE shaping on the
+# bridge members. The UP2 adds NO NAT; the R7000 keeps routing 172.24.1.0/24.
+#
+#   Starlink (192.168.1.1) --> enp2s0 [ br0 ] enp3s0 --> R7000 WAN
+#
+# br0 pulls its own 192.168.1.x lease from the Starlink router purely so the
+# box has management/egress (Tailscale, apt, cake-autorate reflector pings).
+# Bridging itself needs no IP.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp2s0: {dhcp4: no, dhcp6: no, optional: true}   # Starlink side (upload egress)
+    enp3s0: {dhcp4: no, dhcp6: no, optional: true}   # R7000 WAN side (download egress)
+  bridges:
+    br0:
+      interfaces: [enp2s0, enp3s0]
+      dhcp4: yes
+      dhcp6: no
+      parameters:
+        stp: false          # only two ports, no loop; STP would add a WAN-DHCP blip
+        forward-delay: 0

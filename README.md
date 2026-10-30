@@ -1,10 +1,22 @@
 # UP Squared Pro — Shop Door Controller / Frigate NVR
 
-AAEON UP Squared Pro (x86-64, Intel Atom E3900) running Frigate NVR with Coral M.2 AI accelerator, direct-wired Reolink camera, audio alert system, and Twingate tunnel for remote access.
+AAEON UP Squared (UP-APL01, x86-64 Apollo Lake) running Frigate NVR with Coral M.2 AI accelerator, direct-wired Reolink camera, audio alert system, and Twingate tunnel for remote access.
+
+> **2026-07 update**: this box has been repurposed as the Home Assistant server
+> for Rick's place (see the lora-gate repo) — Frigate and Twingate are removed,
+> HA runs from `~/homeassistant/docker-compose.yml`. The Frigate/camera/audio
+> sections below are historical.
+
+> **2026-10 update**: repurposed again — Rick's HA moved to an HA Green and this
+> box is now the **Starlink bridge shaper** (CAKE + cake-autorate between Starlink
+> and the R7000, so the R7000 can run QoS-off at full speed). See
+> [SHAPER.md](SHAPER.md) for the runbook; HA stopped with auto-start disabled
+> (config preserved at `~/homeassistant/config`). The HA/Frigate/camera sections
+> below are historical.
 
 ## Hardware
 
-- AAEON UP Squared Pro (Celeron N3350, 2x GbE, 3x USB, 2x HDMI, 40-pin GPIO)
+- AAEON UP Squared UP-APL01 (Pentium N4200 quad-core, 8 GB RAM, 64 GB eMMC, 2x GbE, 3x USB, 2x HDMI, 40-pin GPIO)
 - Seeed Studio Coral M.2 A+E Key (Google Edge TPU) — in M.2 slot (replaced Intel 9260 WiFi)
 - Reolink RLC-520A (PoE turret camera, fixed mount, no PTZ)
 - onn USB-A audio adapter (Conexant chipset) — $5 Walmart
@@ -223,7 +235,7 @@ Listens for `frigate/reolink/person` and `frigate/reolink/dog` MQTT topics. Play
 
 ### 14. IP Publishing to HiveMQ
 
-Publishes LAN, camera, and Tailscale IPs to HiveMQ every 5 minutes with retained messages. Useful for finding the box when Starlink changes the IP.
+Publishes LAN (br0) and Tailscale IPs to HiveMQ every 5 minutes with retained messages. Useful for finding the box when Starlink changes the IP.
 
 ```bash
 cp frigate/publish-ip.sh ~/frigate/
@@ -234,7 +246,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now publish-ip
 ```
 
-Topics (retained): `up-squared/ip/lan`, `up-squared/ip/camera`, `up-squared/ip/tailscale`, `up-squared/ip/updated`
+Topics (retained): `up-squared/ip/lan` (br0), `up-squared/ip/tailscale`, `up-squared/ip/updated`
 
 ### 15. dnsmasq boot fix
 
